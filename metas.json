@@ -1,0 +1,32 @@
+{
+  "_leia": "Indicadores do painel. 'campo' = coluna do banco 📊 Relatório Mensal GO — HES no Notion. 'meta' = {op: '<' ou '>', valor}. Sem 'meta' o indicador aparece só como tendência, sem alerta.",
+  "taxas": [
+    {"campo": "Cesárea geral %", "nome": "Cesárea geral", "meta": {"op": "<", "valor": 0.38}},
+    {"campo": "Cesárea em primíparas %", "nome": "Cesárea em primíparas", "meta": {"op": "<", "valor": 0.35}},
+    {"campo": "PV em gest. c/ ces. ant. %", "nome": "Parto vaginal após cesárea", "meta": {"op": ">", "valor": 0.40}},
+    {"campo": "PV sem episiotomia %", "nome": "Parto vaginal sem episiotomia", "meta": {"op": ">", "valor": 0.80}},
+    {"campo": "Taxa de acompanhantes %", "nome": "Acompanhante no parto", "meta": {"op": ">", "valor": 0.50}},
+    {"campo": "Cesáreas eletivas %", "nome": "Cesáreas eletivas"},
+    {"campo": "Cesárea em gest. c/ ces. ant. %", "nome": "Cesárea após cesárea"},
+    {"campo": "Índice de referência %", "nome": "Índice de referência (PS)"},
+    {"campo": "Aproveitamento CC %", "nome": "Aproveitamento do CC"}
+  ],
+  "volumes": [
+    {"campo": "Total de partos", "nome": "Partos"},
+    {"campo": "Partos vaginais", "nome": "Partos vaginais"},
+    {"campo": "Partos fórceps", "nome": "Fórceps"},
+    {"campo": "Cesáreas", "nome": "Cesáreas"},
+    {"campo": "Outros proc. no CO (total)", "nome": "Outros procedimentos no CO"},
+    {"campo": "Cirurgias eletivas (total)", "nome": "Cirurgias eletivas"},
+    {"campo": "Consultas ambulatório (total)", "nome": "Consultas no ambulatório"},
+    {"campo": "ER total", "nome": "Atendimentos no PS"},
+    {"campo": "Vaga zero", "nome": "Vaga zero"},
+    {"campo": "CTG total", "nome": "Cardiotocografias"},
+    {"campo": "Histerectomia puerperal", "nome": "Histerectomia puerperal"}
+  ],
+  "escala": {
+    "minimo_co": 2,
+    "_leia": "Período do CO com menos de 'minimo_co' plantonistas escalados = período crítico. meta_cobertura: null = sem alerta."
+  ,  "meta_cobertura": null
+  }
+}

@@ -1,0 +1,61 @@
+name: Atualizar painel
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"      # a cada 3 h (relatório é mensal; a escala muda devagar)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "build.py", "metas.json", ".github/workflows/atualizar.yml"]
+
+concurrency:
+  group: painel
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # a versão publicada é a referência para saber se algo mudou (nada de dados no git)
+      - name: Baixar a versão publicada
+        id: antes
+        run: |
+          url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data.json"
+          curl -fsS --max-time 30 "$url" -o site/data.json || rm -f site/data.json
+          echo "hash=$(md5sum site/data.json 2>/dev/null | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Ler Notion e escala
+        id: depois
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          python3 build.py
+          echo "hash=$(md5sum site/data.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Decidir se publica
+        id: decide
+        run: |
+          if [ "${{ steps.antes.outputs.hash }}" != "${{ steps.depois.outputs.hash }}" ] || [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Sem mudanças: nada a publicar."
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.decide.outputs.publicar == 'true'
+        with:
+          path: site
+
+      - id: deploy
+        if: steps.decide.outputs.publicar == 'true'
+        uses: actions/deploy-pages@v4
