@@ -52,14 +52,6 @@ def notion_query(token, ds):
                     time.sleep(2 * (tentativa + 1))
                     continue
                 if e.code == 404:
-                    # diagnóstico: o mesmo token enxerga a escala?
-                    try:
-                        urllib.request.urlopen(urllib.request.Request(
-                            "https://api.notion.com/v1/data_sources/3b296f0a-3487-80f4-85fb-000bba7de545",
-                            headers=hdr), timeout=30)
-                        print("ℹ️  o token enxerga a Escala GO HES: é a mesma integração, falta a conexão no banco do relatório")
-                    except urllib.error.HTTPError as e2:
-                        print(f"ℹ️  o token também não enxerga a Escala GO HES (HTTP {e2.code}): token de outra integração?")
                     sys.exit("❌ banco do relatório não encontrado: a integração do NOTION_TOKEN precisa ter acesso "
                              "a '📊 Relatório Mensal GO — HES' (menu ••• → Conexões)")
                 raise
