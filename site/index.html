@@ -19,15 +19,42 @@
     <div class="kpis" id="kpis" aria-live="polite"></div>
   </header>
 
+  <section class="geral" aria-labelledby="geralTit">
+    <div class="sec-topo">
+      <div>
+        <h2 id="geralTit">Visão geral <span class="mes" id="geralPeriodo"></span></h2>
+        <p class="sub">Clique em um mês nos gráficos para ver o detalhe dele mais abaixo.</p>
+      </div>
+      <div class="chips" id="periodos" role="group" aria-label="Período da visão geral"></div>
+    </div>
+    <div class="resumo" id="resumo"></div>
+    <div class="geral-grade">
+      <figure class="painel">
+        <figcaption>
+          <h3>Partos por mês</h3>
+          <div class="legenda" id="legPartos"></div>
+        </figcaption>
+        <div class="grafico" id="grafPartos" role="group" aria-label="Partos por mês"></div>
+      </figure>
+      <figure class="painel">
+        <figcaption>
+          <h3>Indicadores mês a mês</h3>
+          <div class="legenda"><span><i class="sw ok"></i>meta cumprida</span><span><i class="sw mal"></i>meta descumprida</span><span><i class="sw neutro"></i>sem meta</span></div>
+        </figcaption>
+        <div class="tabela-wrap mapa-wrap"><table class="mapa" id="mapa"></table></div>
+      </figure>
+    </div>
+  </section>
+
   <section class="alertas" id="alertas" aria-labelledby="alertasTit">
     <h2 id="alertasTit">Alertas</h2>
     <div class="lista-alertas" id="listaAlertas"></div>
   </section>
 
-  <section aria-labelledby="assistTit">
+  <section aria-labelledby="assistTit" id="detalhe">
     <div class="sec-topo">
       <div>
-        <h2 id="assistTit">Assistência obstétrica</h2>
+        <h2 id="assistTit">Detalhe do mês <span class="mes" id="detalheMes"></span></h2>
         <p class="sub" id="assistSub">Relatório mensal do Serviço de GO. Metas do próprio relatório.</p>
       </div>
       <div class="nav" role="group" aria-label="Mês do relatório">

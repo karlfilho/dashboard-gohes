@@ -7,6 +7,7 @@
     {"campo": "PV sem episiotomia %", "nome": "Parto vaginal sem episiotomia", "meta": {"op": ">", "valor": 0.80}},
     {"campo": "Taxa de acompanhantes %", "nome": "Acompanhante no parto", "meta": {"op": ">", "valor": 0.50}},
     {"campo": "Cesáreas eletivas %", "nome": "Cesáreas eletivas"},
+    {"campo": "Cesáreas a pedido %", "nome": "Cesáreas a pedido (% das cesáreas)"},
     {"campo": "Cesárea em gest. c/ ces. ant. %", "nome": "Cesárea após cesárea"},
     {"campo": "Índice de referência %", "nome": "Índice de referência (PS)"},
     {"campo": "Aproveitamento CC %", "nome": "Aproveitamento do CC"}
@@ -16,6 +17,7 @@
     {"campo": "Partos vaginais", "nome": "Partos vaginais"},
     {"campo": "Partos fórceps", "nome": "Fórceps"},
     {"campo": "Cesáreas", "nome": "Cesáreas"},
+    {"campo": "Cesáreas a pedido", "nome": "Cesáreas a pedido"},
     {"campo": "Outros proc. no CO (total)", "nome": "Outros procedimentos no CO"},
     {"campo": "Cirurgias eletivas (total)", "nome": "Cirurgias eletivas"},
     {"campo": "Consultas ambulatório (total)", "nome": "Consultas no ambulatório"},

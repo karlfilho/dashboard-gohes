@@ -176,6 +176,86 @@ function desenharCriticos() {
     + (resto ? `<div class="mais">+ ${plural(resto, "período", "períodos")} nos meses seguintes (escala em montagem).</div>` : "");
 }
 
+/* ── visão geral (período escolhido; clique num mês → detalhe) ── */
+const COR = { vag: "#00b894", ces: "#257de0", ped: "#ee7fac" };   // validadas (dataviz/validate_palette, claro)
+state.periodo = "12m";
+
+function periodos() {
+  const anos = [...new Set(relMeses().map((m) => m.id.slice(0, 4)))].sort().reverse();
+  return [{ id: "12m", nome: "Últimos 12 meses" }, ...anos.map((a) => ({ id: a, nome: a }))];
+}
+function mesesPeriodo() {
+  const ms = relMeses();
+  return state.periodo === "12m" ? ms.slice(-12) : ms.filter((m) => m.id.startsWith(state.periodo));
+}
+const soma = (ms, c) => ms.reduce((s, m) => s + (m.v[c] ?? 0), 0);
+
+function desenharGeral() {
+  const ps = periodos();
+  if (!ps.some((p) => p.id === state.periodo)) state.periodo = "12m";
+  $("periodos").innerHTML = ps.map((p) => `<button class="chip ${p.id === state.periodo ? "on" : ""}" data-periodo="${p.id}" aria-pressed="${p.id === state.periodo}">${esc(p.nome)}</button>`).join("");
+  const ms = mesesPeriodo();
+  if (!ms.length) return;
+  $("geralPeriodo").textContent = `· ${curtoMes(ms[0].id).toLowerCase()} a ${curtoMes(ms.at(-1).id).toLowerCase()}`;
+  desenharResumo(ms); desenharPartos(ms); desenharMapa(ms);
+}
+
+function desenharResumo(ms) {
+  const cp = ms.filter((m) => m.v["Total de partos"] != null);
+  const partos = soma(cp, "Total de partos"), ces = soma(cp, "Cesáreas");
+  const mp = ms.filter((m) => m.v["Cesáreas a pedido"] != null);
+  const ped = soma(mp, "Cesáreas a pedido"), cesMp = soma(mp, "Cesáreas");
+  const metas = state.data.indicadores.taxas.filter((t) => t.meta);
+  let ok = 0, tot = 0;
+  for (const m of ms) for (const t of metas) { const a = atende(m.v[t.campo], t.meta); if (a != null) { tot++; if (a) ok++; } }
+  const parciais = ms.filter((m) => m.situacao === "Parcial").length;
+  const k = [
+    { v: num(partos), l: "Partos no período", s: `${plural(cp.length, "mês", "meses")} com dado` },
+    { v: partos ? pct(ces / partos) : "—", l: "Taxa de cesárea no período", s: "meta < 38%", c: partos && ces / partos >= .38 ? "mal" : "" },
+    { v: mp.length ? num(ped) : "—", l: "Cesáreas a pedido", s: mp.length ? `${pct(ped / cesMp, 0)} das cesáreas · ${plural(mp.length, "mês", "meses")} com dado` : "sem dado no período" },
+    { v: tot ? `${ok}/${tot}` : "—", l: "Metas cumpridas (mês × indicador)", s: parciais ? `${plural(parciais, "mês parcial", "meses parciais")}` : "todos os meses completos", c: ok < tot ? "mal" : "" },
+  ];
+  $("resumo").innerHTML = k.map((x) => `<div class="rk ${x.c || ""}"><div class="v">${x.v}</div><div class="l">${esc(x.l)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+}
+
+function desenharPartos(ms) {
+  const H = 190;
+  const max = Math.max(1, ...ms.map((m) => m.v["Total de partos"] ?? 0));
+  const passo = max > 150 ? 50 : max > 60 ? 20 : 10, topo = Math.ceil(max / passo) * passo;
+  const temPed = ms.some((m) => m.v["Cesáreas a pedido"] != null);
+  $("legPartos").innerHTML = [["vag", "Vaginais (com fórceps)"], ["ces", temPed ? "Demais cesáreas" : "Cesáreas"], ...(temPed ? [["ped", "Cesáreas a pedido"]] : [])]
+    .map(([k, n]) => `<span><i class="sw" style="background:${COR[k]}"></i>${n}</span>`).join("");
+  let grade = "";
+  for (let v = 0; v <= topo; v += passo) grade += `<div class="gl" style="bottom:${(v / topo) * H}px"><span>${v}</span></div>`;
+  const cols = ms.map((m) => {
+    const t = m.v["Total de partos"], sel = m.id === state.mesId ? "sel" : "";
+    if (t == null) return `<button class="col nd ${sel}" data-mes="${m.id}" data-dica="${nomeMes(m.id)}: partos não informados"><span class="tot">—</span><span class="pilha" style="height:${H}px"></span><span class="m">${curtoMes(m.id)}</span></button>`;
+    const vag = (m.v["Partos vaginais"] ?? 0) + (m.v["Partos fórceps"] ?? 0), ced = m.v["Cesáreas"] ?? 0, ped = m.v["Cesáreas a pedido"];
+    const segs = [["vag", vag], ["ces", ped == null ? ced : ced - ped], ...(ped == null ? [] : [["ped", ped]])];
+    const dica = `${nomeMes(m.id)}: ${t} partos · ${vag} vaginais · ${ced} cesáreas (${pct(ced / t, 0)})` + (ped == null ? " · a pedido não informado" : ` · ${ped} a pedido`) + (m.situacao === "Parcial" ? " · relatório parcial" : "");
+    return `<button class="col ${sel}" data-mes="${m.id}" data-dica="${esc(dica)}" aria-label="${esc(dica)}">
+      <span class="tot">${t}</span>
+      <span class="pilha" style="height:${(t / topo) * H}px">${segs.map(([k, v]) => `<i style="background:${COR[k]};flex-grow:${v}"></i>`).join("")}</span>
+      <span class="m">${curtoMes(m.id)}${m.situacao === "Parcial" ? "<small>parcial</small>" : ""}</span></button>`;
+  }).join("");
+  $("grafPartos").innerHTML = `<div class="plot" style="height:${H}px">${grade}</div><div class="cols">${cols}</div>`;
+}
+
+function desenharMapa(ms) {
+  const th = ms.map((m) => `<th class="${m.id === state.mesId ? "sel" : ""}"><button data-mes="${m.id}">${curtoMes(m.id)}</button>${m.situacao === "Parcial" ? "<small>parcial</small>" : ""}</th>`).join("");
+  const linhas = state.data.indicadores.taxas.map((t) => `<tr><td><b>${esc(t.nome)}</b><small>${esc(txtMeta(t.meta))}</small></td>${ms.map((m) => {
+    const v = m.v[t.campo], a = atende(v, t.meta), cl = v == null ? "nd" : a === false ? "mal" : a ? "ok" : "neutro";
+    return `<td class="${cl} ${m.id === state.mesId ? "sel" : ""}" data-mes="${m.id}" data-dica="${esc(`${t.nome} · ${nomeMes(m.id)}: ${v == null ? "sem dado" : pct(v)}`)}">${v == null ? "—" : pct(v, 0)}</td>`;
+  }).join("")}</tr>`).join("");
+  $("mapa").innerHTML = `<thead><tr><th>Indicador</th>${th}</tr></thead><tbody>${linhas}</tbody>`;
+}
+
+$("periodos").addEventListener("click", (e) => { const b = e.target.closest("[data-periodo]"); if (b) { state.periodo = b.dataset.periodo; desenharGeral(); } });
+document.querySelector(".geral").addEventListener("click", (e) => {
+  const alvo = e.target.closest("[data-mes]");
+  if (alvo && relMeses().some((m) => m.id === alvo.dataset.mes)) irPara(alvo.dataset.mes);
+});
+
 /* ── navegação entre meses do relatório ── */
 function montarSeletor() {
   $("mesSel").innerHTML = relMeses().map((m) => `<option value="${m.id}">${nomeMes(m.id)}${m.situacao === "Parcial" ? " (parcial)" : ""}</option>`).join("");
@@ -184,7 +264,8 @@ function irPara(id) {
   state.mesId = id; $("mesSel").value = id;
   const i = relMeses().findIndex((m) => m.id === id);
   $("prev").disabled = i <= 0; $("next").disabled = i >= relMeses().length - 1;
-  desenharCards(); desenharVolumes();
+  $("detalheMes").textContent = `· ${nomeMes(id)}`;
+  desenharCards(); desenharVolumes(); desenharGeral();
 }
 $("mesSel").addEventListener("change", (e) => irPara(e.target.value));
 $("prev").addEventListener("click", () => { const i = relMeses().findIndex((m) => m.id === state.mesId); if (i > 0) irPara(relMeses()[i - 1].id); });
